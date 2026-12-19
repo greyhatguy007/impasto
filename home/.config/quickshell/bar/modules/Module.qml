@@ -77,7 +77,7 @@ Item {
     Component { id: bluetoothModule;  BluetoothModule {} }
     Component { id: devicesModule;    DevicesModule {} }
     Component { id: weatherModule;    WeatherModule {} }
-    Component { id: githubModule;     GithubModule {} }
+    Component { id: githubModule;     CodingModule {} }
     Component { id: marketsModule;    MarketsModule {} }
     Component { id: screenTimeModule; ScreenTimeModule {} }
     Component { id: statsModule;      StatsModule { compact: root.compact } }

@@ -263,6 +263,21 @@ QtObject {
         "#26292e", "#0e4429", "#006d32", "#26a641", "#39d353"
     ]
 
+    // The coding graphs, same shape as GitHub's: LeetCode's amber and
+    // Codeforces' blue, fixed across palettes.
+    readonly property var leetcodeLevels: [
+        "#26292e", "#5c3a00", "#9a5e00", "#d48200", "#ffa116"
+    ]
+    readonly property var codeforcesLevels: [
+        "#26292e", "#123a52", "#17567a", "#1f7bab", "#45b1e8"
+    ]
+
+    // The combined graph, where every platform with a handle is added up and
+    // capped: a violet of its own, fixed across palettes like the others.
+    readonly property var combinedLevels: [
+        "#26292e", "#432a63", "#6d3fa6", "#9a5fe0", "#c79cff"
+    ]
+
     // Ranked groups in a chart, as steps of the accent: one hue, so no two
     // groups collide whatever the palette. Everything past them is `text` at
     // `rankRest`.

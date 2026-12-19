@@ -66,6 +66,7 @@ singleton PrivacyService     1.0 services/PrivacyService.qml
 singleton SunsetService      1.0 services/SunsetService.qml
 singleton IdleService        1.0 services/IdleService.qml
 singleton GithubService      1.0 services/GithubService.qml
+singleton CodingService      1.0 services/CodingService.qml
 singleton PackagesService    1.0 services/PackagesService.qml
 singleton ProfileService     1.0 services/ProfileService.qml
 singleton VersionService     1.0 services/VersionService.qml
@@ -80,6 +81,7 @@ SettingRow       1.0 components/SettingRow.qml
 RingIndicator    1.0 components/RingIndicator.qml
 WeatherArt       1.0 components/WeatherArt.qml
 ContributionGrid 1.0 components/ContributionGrid.qml
+SourcePicker     1.0 components/SourcePicker.qml
 Sparkline        1.0 components/Sparkline.qml
 UsageBars        1.0 components/UsageBars.qml
 UsageRing        1.0 components/UsageRing.qml

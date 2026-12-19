@@ -548,7 +548,7 @@ Item {
     Component {
         id: githubSquare
 
-        GithubFace { ink: root.ink; family: "2x2" }
+        CodingFace { ink: root.ink; family: "2x2" }
     }
 
     // Tasks left, and one line: overdue, else due today, else the next one.

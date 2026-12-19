@@ -84,6 +84,9 @@ Singleton {
     readonly property alias weatherPlace: config.weatherPlace
     readonly property alias wallpaperFavourites: config.wallpaperFavourites
     readonly property alias githubUser: config.githubUser
+    readonly property alias leetcodeUser: config.leetcodeUser
+    readonly property alias codeforcesUser: config.codeforcesUser
+    readonly property alias codingPlatform: config.codingPlatform
     readonly property alias markets: config.markets
     readonly property alias petStyle: config.petStyle
     readonly property alias launcherResults: config.launcherResults
@@ -374,6 +377,7 @@ Singleton {
     readonly property var machineKeys: [
         "displays", "lidPolicy", "workspaceMode", "workspaceNumbers",
         "userName", "userAvatar", "language", "keyboard", "weatherPlace", "githubUser", "markets",
+        "leetcodeUser", "codeforcesUser",
         "emojiTone",
         "doNotDisturb", "nightLight", "nightTemperature", "barHidden", "desktopHidden",
         "gameMode", "powerTileProfile", "brightnessBelowFloor", "themeTargets", "calendarLinks",
@@ -962,6 +966,14 @@ Singleton {
 
         // GitHub user for the contributions widget; empty draws nothing.
         property string githubUser: ""
+
+        // LeetCode and Codeforces users for the same widget.
+        property string leetcodeUser: ""
+        property string codeforcesUser: ""
+
+        // Which platform the heatmap shows: "all", "github", "leetcode" or
+        // "codeforces".
+        property string codingPlatform: "all"
 
         // The markets widget's pairs, BASE/QUOTE or a coin alone (in US
         // dollars), separated by commas.

@@ -1024,7 +1024,7 @@ Item {
     Component {
         id: githubWide
 
-        GithubFace { ink: root.ink; family: "4x2" }
+        CodingFace { ink: root.ink; family: "4x2" }
     }
 
     // The bars in a capsule; see `SpectrumFace`.

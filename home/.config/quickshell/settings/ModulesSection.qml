@@ -135,14 +135,14 @@ SettingsSection {
     }
 
     SettingGroup {
-        title: "GitHub"
-        note: Tr.t("Whose public contribution graph to draw.")
-        hint: Tr.t("The graph is read from the public profile page, so no token or account is needed. It stays empty until you enter a username.")
+        title: Tr.t("Activity")
+        note: Tr.t("Whose year of work to draw: GitHub, LeetCode or Codeforces.")
+        hint: Tr.t("Each is read from its public profile, so no token or account is needed. With more than one handle set, the widget's toggle picks which wall is drawn — or All, which adds them together and caps the sum. With one set, that one is drawn.")
 
-        // An unknown user returns a page with no calendar and the widget
-        // keeps its last grid, so the error is shown here.
+        // An unknown user returns nothing, and the widget keeps its last
+        // grid, so the error is shown here.
         SettingField {
-            label: Tr.t("Username")
+            label: Tr.t("GitHub")
             reading: GithubService.userUnknown
                 ? Tr.t("No such profile — the last grid is still showing") : ""
             alarm: GithubService.userUnknown
@@ -150,6 +150,28 @@ SettingsSection {
             value: SettingsService.githubUser
             onEdited: value => SettingsService.set(
                 "githubUser", value.trim().replace(/^@/, ""))
+        }
+
+        SettingField {
+            label: Tr.t("LeetCode")
+            reading: CodingService.handleUnknown("leetcode")
+                ? Tr.t("No such profile — the last grid is still showing") : ""
+            alarm: CodingService.handleUnknown("leetcode")
+            placeholder: Tr.t("Nobody yet")
+            value: SettingsService.leetcodeUser
+            onEdited: value => SettingsService.set(
+                "leetcodeUser", value.trim().replace(/^@/, ""))
+        }
+
+        SettingField {
+            label: Tr.t("Codeforces")
+            reading: CodingService.handleUnknown("codeforces")
+                ? Tr.t("No such profile — the last grid is still showing") : ""
+            alarm: CodingService.handleUnknown("codeforces")
+            placeholder: Tr.t("Nobody yet")
+            value: SettingsService.codeforcesUser
+            onEdited: value => SettingsService.set(
+                "codeforcesUser", value.trim().replace(/^@/, ""))
         }
     }
 
