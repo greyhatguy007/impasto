@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Bring the latest upstream into the local branch, then install it.
+#
+#   main  = clean upstream (fast-forward only)
+#   local = main + our small local commits (merges, never rebases)
+#
+# Run from anywhere: ./update
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")"
+
+git fetch origin main
+git switch main
+git merge --ff-only origin/main
+git switch local
+
+if ! git merge --no-edit main; then
+    echo
+    echo "Merge stopped on a conflict."
+    echo "1. Fix the files listed above."
+    echo "2. git add <files> && git commit"
+    echo "3. ./setup sync"
+    exit 1
+fi
+
+./setup sync --noconfirm
