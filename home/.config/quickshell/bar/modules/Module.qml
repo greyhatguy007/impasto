@@ -42,6 +42,7 @@ Item {
         devices: devicesModule,
         weather: weatherModule,
         github: githubModule,
+        coding: githubModule,
         markets: marketsModule,
         screentime: screenTimeModule,
         stats: statsModule,

@@ -56,7 +56,7 @@ Singleton {
         { id: "weather",       name: "Weather",       bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(0, 50) },
         { id: "markets",       name: "Markets",       bar: true,  width: Theme.cardWidth, height: MarketsService.cardHeight },
         { id: "screentime",    name: "Screen time",   bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(4, Theme.cardRowGap + 44) },
-        { id: "github",        name: "Activity",      bar: false, width: Theme.cardWidth, height: Theme.cardHeight(0, CodingService.cardGrid + Theme.cardRowGap + Theme.segmentHeight) },
+        { id: "github",        name: "Activity",      bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(0, CodingService.cardGrid + Theme.cardRowGap + Theme.segmentHeight) },
         { id: "stats",         name: "System",        bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(2, Theme.cardRowGap + 36) },
         { id: "updates",       name: "Updates",       bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(4, 0) },
         { id: "pet",           name: "Pet",           bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(2, Theme.cardRowGap + 32) },
@@ -72,7 +72,10 @@ Singleton {
     ]
 
     function entry(id: string): var {
-        return root.catalogue.find(item => item.id === id) ?? root.catalogue[0]
+        // `coding` was the id of the old local heatmap module; keep old bar
+        // layouts working.
+        const key = id === "coding" ? "github" : id
+        return root.catalogue.find(item => item.id === key) ?? root.catalogue[0]
     }
 
     // ── BUTTONS ─────────────────────────────────────────────────────────────
@@ -121,8 +124,9 @@ Singleton {
     // Whether an id from a saved layout is still a piece: one taken out of
     // the catalogue is dropped rather than drawn as something else.
     function placeable(id: string): bool {
+        const key = id === "coding" ? "github" : id
         return id === "workspaces" || id === "tray" || id === "split" || root.isButton(id)
-            || root.catalogue.some(item => item.id === id && item.bar)
+            || root.catalogue.some(item => item.id === key && item.bar)
     }
 
     // A reading that polls keeps polling while a piece on the bar or a widget
@@ -230,6 +234,9 @@ Singleton {
             return NotificationService.doNotDisturb ? "󰂛" : "󰂚"
         case "media":
             return "󰎇"
+        case "coding":
+        case "github":
+            return "󰅩"
         case "ytm":
             // A note, not the player glyph: the media module already has that
             // one, and the two are different players.
@@ -272,6 +279,9 @@ Singleton {
         case "media":
             return MediaService.available
                 ? (MediaService.title || MediaService.identity || Tr.t("Playing")) : Tr.t("Nothing playing")
+        case "coding":
+        case "github":
+            return CodingService.available ? CodingService.totalLabel : ""
         case "ytm":
             return YtmService.nowTitle !== "" ? YtmService.nowTitle : Tr.t("Nothing playing")
         case "timer":
@@ -313,6 +323,9 @@ Singleton {
             return 150
         case "ytm":
             return 150
+        case "coding":
+        case "github":
+            return 60
         case "network":
         case "bluetooth":
         case "devices":
@@ -658,6 +671,7 @@ Singleton {
             // Builds the service, which runs its first fetch; false with an
             // empty list.
             return MarketsService.available
+        case "coding":
         case "github":
             // False until a name is set and a grid comes back, so nothing
             // shows on an unconfigured machine.

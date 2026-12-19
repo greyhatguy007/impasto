@@ -71,6 +71,14 @@ Singleton {
     property string version: ""
     property int watchers: 0
 
+    // The executable the probe found. A session started by the display
+    // manager does not always have ~/.local/bin on PATH, where ytm installs.
+    property string path: ""
+
+    function exe(): string {
+        return root.path !== "" ? root.path : root.binary
+    }
+
     // The subcommands this drives (`watch`, `status`, `toggle`, `find`) only
     // exist from 1.2 on. An older copy knows none of them and reads each as a
     // search to play, so merely watching the player would start music: the
@@ -86,14 +94,21 @@ Singleton {
 
     Process {
         id: probe
-        command: ["sh", "-c", "exec \"$1\" --version 2>/dev/null",
-                  "ytm-probe", root.binary]
+        command: ["sh", "-c",
+            'b=$(command -v "$1" 2>/dev/null || true); '
+            + '[ -n "$b" ] || { [ -x "$HOME/.local/bin/$1" ] && b="$HOME/.local/bin/$1"; }; '
+            + '[ -n "$b" ] || exit 127; '
+            + 'printf "BIN\\t%s\\n" "$b"; exec "$b" --version 2>/dev/null',
+            "ytm-probe", root.binary]
         running: true
         stdout: StdioCollector {
             id: probeText
         }
         onExited: exitCode => {
-            const said = /(\d+)\.(\d+)/.exec(probeText.text)
+            const clean = probeText.text.replace(/^BIN\t.*$/m, "")
+            const found = /^BIN\t(.+)$/m.exec(probeText.text)
+            root.path = found ? found[1].trim() : ""
+            const said = /(\d+)\.(\d+)/.exec(clean)
             root.version = said ? said[0] : ""
             root.installed = exitCode === 0 && root.supported
             if (root.version === "")
@@ -117,7 +132,7 @@ Singleton {
 
     Process {
         id: watcher
-        command: [root.binary, "watch"]
+        command: [root.exe(), "watch"]
         stdout: SplitParser {
             onRead: line => root.apply(line)
         }
@@ -210,7 +225,7 @@ Singleton {
             return
         const next = root.queue[0]
         root.queue = root.queue.slice(1)
-        control.command = [root.binary].concat(next)
+        control.command = [root.exe()].concat(next)
         control.running = true
     }
 
@@ -247,7 +262,7 @@ Singleton {
     // and a button must not look ignored for half a second.
     Process {
         id: oneShot
-        command: [root.binary, "status"]
+        command: [root.exe(), "status"]
         stdout: SplitParser {
             onRead: line => root.apply(line)
         }
@@ -296,7 +311,7 @@ Singleton {
         root.searching = true
         root.note = ""
         root.results = []
-        finder.command = [root.binary, "find", "-n", "6"].concat(
+        finder.command = [root.exe(), "find", "-n", "6"].concat(
             root.mode === "playlist" ? ["--playlists", "--", asked] : ["--", asked])
         finder.running = true
     }

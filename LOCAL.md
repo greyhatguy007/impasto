@@ -64,12 +64,15 @@ git commit
   `desktop/faces/Wides.qml`, `Squares.qml`, `Bands.qml`,
   `desktop/faces/analogue/Analogue.qml`, `desktop/faces/sticker/Sticker.qml`.
 
-The widget keeps the upstream id `github`, so existing layouts work.
+The widget keeps the upstream id `github`, so existing layouts work. It is
+also on the bar now, and the old local id `coding` is aliased to `github`
+so old bar layouts keep working.
 
 ### YTM music player
 
 - `services/YtmService.qml` — drives the terminal `ytm` player through its
-  watch socket: transport, seek, search and quality.
+  watch socket: transport, seek, search and quality. The probe also looks in
+  `~/.local/bin` when `ytm` is not on the session PATH.
 - `bar/modules/YtmModule.qml` — ring chip with play/pause, and the island
   detail: seek, transport, quality picker, song/playlist search and results.
 - `services/SettingsService.qml` — `ytmQuality` and `ytmMode` keys.
