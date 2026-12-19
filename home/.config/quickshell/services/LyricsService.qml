@@ -63,9 +63,10 @@ Singleton {
         : ""
 
     // MPRIS reports the position only when asked, once a second at most, so
-    // between readings the clock runs on from the last one.
-    property real anchorPosition: 0
-    property real anchorTime: 0
+    // between readings the clock runs on from the last one. `ytm` has no MPRIS
+    // and streams its own position through the media service.
+    property real anchorPosition: MediaService.available ? MediaService.position : 0
+    property real anchorTime: Date.now()
 
     Connections {
         target: MediaService.active
@@ -129,7 +130,7 @@ Singleton {
         root.patience = 0
         root.retry.stop()
         root.current = -1
-        root.anchorPosition = 0
+        root.anchorPosition = MediaService.available ? MediaService.position : 0
         root.anchorTime = Date.now()
         root.fetch()
     }

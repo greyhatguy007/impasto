@@ -20,8 +20,9 @@ import "."
 // JSON lines, and every control is one short `ytm` call — no terminal, no
 // MPRIS plugin, and nothing of the player's own in the shell.
 //
-// Nothing here runs while no piece shows it: the watch process starts with the
-// first subscribe() and stops with the last.
+// The watch runs whenever `ytm` is installed: the media service mirrors it so
+// the island, the bar, the desktop widgets and the media keys see it even when
+// no piece shows this service itself.
 Singleton {
     id: root
 
@@ -117,9 +118,7 @@ Singleton {
                 root.note = `ytm ${root.version} is too old for these controls — install 1.2 or newer`
             else
                 root.note = ""
-            // A piece subscribes while this probe is still running, so the
-            // watch starts here rather than being missed for good.
-            if (root.installed && root.watchers > 0 && !watcher.running)
+            if (root.installed && !watcher.running)
                 watcher.running = true
         }
     }
@@ -128,7 +127,7 @@ Singleton {
     //
     // `ytm watch` answers about twice a second and waits for a player to
     // appear, so starting one from the search below needs no restart here. It
-    // only exits if killed, which is the last release.
+    // only exits if killed; the retry below starts it again.
 
     Process {
         id: watcher
@@ -145,7 +144,7 @@ Singleton {
     Timer {
         id: retry
         interval: 2000
-        onTriggered: if (root.watchers > 0 && root.installed)
+        onTriggered: if (root.installed)
                          watcher.running = true
     }
 
@@ -170,28 +169,40 @@ Singleton {
             return
         }
 
+        // A YouTube title often carries the artist — "Artist - Track" — and
+        // its metadata may leave the artist empty. Split it here, so the
+        // lyrics lookup and the track displays get both parts.
+        let title = data.title ?? ""
+        let artist = data.artist ?? ""
+        if (artist === "") {
+            const split = /^(.{1,40}?)\s+[-–—]\s+(.+)$/.exec(title)
+            if (split !== null) {
+                artist = split[1]
+                title = split[2]
+            }
+        }
+
         root.online = true
         root.paused = data.paused === true
         root.position = data.position ?? 0
         root.length = data.duration ?? 0
-        root.title = data.title ?? ""
-        root.artist = data.artist ?? ""
+        root.title = title
+        root.artist = artist
         root.album = data.album ?? ""
         root.index = data.index ?? -1
         root.count = data.count ?? 0
         root.volume = data.volume ?? 0
     }
 
+    // Kept for the pieces that subscribe. The watch itself stays up while the
+    // tool is installed, so media keys and the media service always have a
+    // state to act on.
     function subscribe(): void {
         root.watchers += 1
-        if (root.watchers === 1 && root.installed && !watcher.running)
-            watcher.running = true
     }
 
     function release(): void {
         root.watchers = Math.max(0, root.watchers - 1)
-        if (root.watchers === 0)
-            watcher.running = false
     }
 
     // ── THE CONTROLS ────────────────────────────────────────────────────────

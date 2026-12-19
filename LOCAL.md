@@ -81,6 +81,21 @@ so old bar layouts keep working.
 
 The module is hidden when `ytm` (1.2 or newer) is not installed.
 
+The player is wired into the rest of the shell as a normal media player:
+
+- `services/MediaService.qml` — gives `YtmService` the same player shape as
+  an MPRIS player. The island, the bar media module, the desktop media and
+  lyrics widgets, the lock media and the lyrics service all read
+  `MediaService`, so they show and control `ytm` too.
+- `services/YtmService.qml` — runs `ytm watch` while `ytm` is installed, so
+  the media state is always known, and splits `Artist - Track` video titles
+  so the lyrics lookup and the track displays get artist and title.
+- `services/LyricsService.qml` — takes its first position from the media
+  service, so a paused `ytm` track opens on the right line.
+- `home/.config/hypr/modules/keybinds.lua` — media keys call
+  `impasto media ...` first (the shell's media service, so `ytm` answers),
+  then `playerctl` as fallback.
+
 ### qutebrowser black page
 
 - `home/.config/hypr/modules/env.lua` — sets `QTWEBENGINE_FORCE_USE_GBM=1`.

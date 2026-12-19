@@ -382,10 +382,12 @@ bind("Caps_Lock", hl.dsp.global("quickshell:capsLock"),
      { description = "Shell · Say when Caps Lock turns on or off", ignore_mods = true, non_consuming = true })
 
 -- · player; distinct descriptions so each key can be rebound separately
-bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, description = "Media · Play or pause" })
-bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true, description = "Media · Play or pause, from the pause key" })
-bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true, description = "Media · Next track" })
-bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true, description = "Media · Previous track" })
+-- · Goes through the shell's media service first, so `ytm` (no MPRIS) and
+-- · MPRIS players both answer the same keys; playerctl is the fallback.
+bind("XF86AudioPlay",  hl.dsp.exec_cmd("'$HOME/.local/bin/impasto' media toggle >/dev/null 2>&1 || playerctl play-pause"), { locked = true, description = "Media · Play or pause" })
+bind("XF86AudioPause", hl.dsp.exec_cmd("'$HOME/.local/bin/impasto' media toggle >/dev/null 2>&1 || playerctl play-pause"), { locked = true, description = "Media · Play or pause, from the pause key" })
+bind("XF86AudioNext",  hl.dsp.exec_cmd("'$HOME/.local/bin/impasto' media next >/dev/null 2>&1 || playerctl next"),       { locked = true, description = "Media · Next track" })
+bind("XF86AudioPrev",  hl.dsp.exec_cmd("'$HOME/.local/bin/impasto' media prev >/dev/null 2>&1 || playerctl previous"),   { locked = true, description = "Media · Previous track" })
 
 
 -- ── SESSION ─────────────────────────────────────────────────────────────────

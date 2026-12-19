@@ -15,15 +15,45 @@ import Quickshell.Services.Mpris
 
 import "."
 
-// Picks one MPRIS player and exposes it flatly: the one that is playing,
-// otherwise the first controllable one, so a paused track stays on the island.
-// A player with nothing in it does not count: a browser keeps one registered,
-// stopped and without a title, after the tab that played has gone.
+// Picks one player and exposes it flatly: the one that is playing, otherwise
+// the first controllable one, so a paused track stays on the island. A player
+// with nothing in it does not count: a browser keeps one registered, stopped
+// and without a title, after the tab that played has gone.
+//
+// The local `ytm` player has no MPRIS on the bus, so `YtmService` is given the
+// same shape here: every piece of the shell reads this service and cannot tell
+// the two apart.
 Singleton {
     id: root
 
-    readonly property var players: Mpris.players.values
-        .filter(player => player.isPlaying || (player.trackTitle ?? "") !== "")
+    // Not an MPRIS player: the fields its consumers read, mapped to `ytm`.
+    QtObject {
+        id: ytmPlayer
+
+        readonly property bool canControl: YtmService.online
+        readonly property bool isPlaying: YtmService.playing
+        readonly property string identity: "ytm"
+        readonly property string trackTitle: YtmService.title
+        readonly property string trackArtist: YtmService.artist
+        readonly property string trackAlbum: YtmService.album
+        // `ytm` streams audio only: there is no artwork to ask for.
+        readonly property string trackArtUrl: ""
+        readonly property bool canGoNext: YtmService.online
+            && (YtmService.count <= 0 || YtmService.index < YtmService.count - 1)
+        readonly property bool canGoPrevious: YtmService.online && YtmService.index > 0
+        readonly property bool canTogglePlaying: YtmService.online
+        readonly property bool canSeek: YtmService.online && YtmService.length > 0
+        readonly property real length: YtmService.online ? YtmService.length : 0
+        readonly property real position: YtmService.online ? YtmService.position : 0
+    }
+
+    readonly property var players: {
+        const list = []
+        if (YtmService.online && YtmService.title !== "")
+            list.push(ytmPlayer)
+        return list.concat(Mpris.players.values
+            .filter(player => player.isPlaying || (player.trackTitle ?? "") !== ""))
+    }
 
     // The player picked in the media panel; the one playing otherwise, and
     // the first it can control.
@@ -36,7 +66,7 @@ Singleton {
             root.active.positionChanged()
     }
 
-    readonly property MprisPlayer active: {
+    readonly property var active: {
         if (root.chosen && root.players.indexOf(root.chosen) >= 0)
             return root.chosen
         const playing = root.players.find(player => player.isPlaying)
@@ -81,7 +111,7 @@ Singleton {
         repeat: true
         running: root.watchers > 0 && root.playing && root.seekable
         onTriggered: {
-            if (root.available)
+            if (root.available && root.active !== ytmPlayer)
                 root.active.positionChanged()
         }
     }
@@ -108,6 +138,10 @@ Singleton {
     function seek(fraction: real): void {
         if (!root.canSeek)
             return
+        if (root.active === ytmPlayer) {
+            YtmService.seekTo(Math.max(0, Math.min(1, fraction)))
+            return
+        }
         root.active.position = Math.max(0, Math.min(1, fraction)) * root.length
     }
 
