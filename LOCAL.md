@@ -66,6 +66,18 @@ git commit
 
 The widget keeps the upstream id `github`, so existing layouts work.
 
+### YTM music player
+
+- `services/YtmService.qml` — drives the terminal `ytm` player through its
+  watch socket: transport, seek, search and quality.
+- `bar/modules/YtmModule.qml` — ring chip with play/pause, and the island
+  detail: seek, transport, quality picker, song/playlist search and results.
+- `services/SettingsService.qml` — `ytmQuality` and `ytmMode` keys.
+- Wiring: `qmldir`, `bar/modules/Module.qml`, `services/ModuleService.qml`
+  (catalogue row `ytm`, glyph, figure, ring, runner, availability).
+
+The module is hidden when `ytm` (1.2 or newer) is not installed.
+
 ### qutebrowser black page
 
 - `home/.config/hypr/modules/env.lua` — sets `QTWEBENGINE_FORCE_USE_GBM=1`.

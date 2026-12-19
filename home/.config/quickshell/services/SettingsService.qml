@@ -47,6 +47,8 @@ Singleton {
     readonly property alias chipShape: config.chipShape
     readonly property alias chipFigure: config.chipFigure
     readonly property alias chipHover: config.chipHover
+    readonly property alias ytmQuality: config.ytmQuality
+    readonly property alias ytmMode: config.ytmMode
     readonly property alias desktopWidgets: config.desktopWidgets
     readonly property alias desktopTheme: config.desktopTheme
     readonly property alias desktopOpacity: config.desktopOpacity
@@ -636,6 +638,12 @@ Singleton {
         property string chipFigure: "on"
         // One of `chipHovers`.
         property string chipHover: "widen"
+
+        // The bar's terminal player: the audio quality its picks ask for
+        // (low | medium | high | best), and what a search looks for — one
+        // song, or public playlists.
+        property string ytmQuality: "high"
+        property string ytmMode: "song"
 
         property int launcherResults: 9
 

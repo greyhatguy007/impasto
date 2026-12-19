@@ -40,6 +40,7 @@ Singleton {
     // desktop faces are listed per theme in `DesktopService.faces`.
     readonly property var catalogue: [
         { id: "media",         name: "Media",         bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(1, Theme.cardRowGap + 34) },
+        { id: "ytm",           name: "Music",         bar: true,  desk: false, width: 420, height: 420 },
         { id: "timer",         name: "Timer",         bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(2, 0) },
         { id: "claude",        name: "Claude",        bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(3, 0) },
         { id: "codex",         name: "Codex",         bar: true,  width: Theme.cardWidth, height: Theme.cardHeight(2, 0) },
@@ -179,7 +180,7 @@ Singleton {
     // Modules with a ring face: those whose reading fills from empty to full.
     // A state or a count (the network, the bell, the date, the pending
     // updates) has nothing to fill, so it keeps its symbol in either shape.
-    readonly property var ringed: ["media", "timer", "claude", "codex", "battery", "volume",
+    readonly property var ringed: ["media", "ytm", "timer", "claude", "codex", "battery", "volume",
         "brightness", "stats", "pet"]
 
     // A piece's own shape when it has one, the bar's when it does not. A
@@ -229,6 +230,10 @@ Singleton {
             return NotificationService.doNotDisturb ? "󰂛" : "󰂚"
         case "media":
             return "󰎇"
+        case "ytm":
+            // A note, not the player glyph: the media module already has that
+            // one, and the two are different players.
+            return "󰝚"
         case "lyrics":
             return "󰍰"
         case "timer":
@@ -267,6 +272,8 @@ Singleton {
         case "media":
             return MediaService.available
                 ? (MediaService.title || MediaService.identity || Tr.t("Playing")) : Tr.t("Nothing playing")
+        case "ytm":
+            return YtmService.nowTitle !== "" ? YtmService.nowTitle : Tr.t("Nothing playing")
         case "timer":
             return TimerService.running ? TimerService.display : "0:00"
         case "claude":
@@ -303,6 +310,8 @@ Singleton {
     function figureLimit(id: string): int {
         switch (id) {
         case "media":
+            return 150
+        case "ytm":
             return 150
         case "network":
         case "bluetooth":
@@ -347,7 +356,7 @@ Singleton {
     // A placed piece always shows; the player says "Nothing playing" rather
     // than disappearing. The timer and the player can instead be set to show
     // only while running (`when: "running"`).
-    readonly property var runners: ["timer", "media"]
+    readonly property var runners: ["timer", "media", "ytm"]
 
     function runs(id: string): bool {
         switch (id) {
@@ -355,6 +364,8 @@ Singleton {
             return TimerService.running
         case "media":
             return MediaService.playing
+        case "ytm":
+            return YtmService.playing
         }
         return false
     }
@@ -609,6 +620,10 @@ Singleton {
             return true
         case "media":
             return MediaService.available
+        case "ytm":
+            // The tool has to be on PATH (or pointed at by YTM). A module
+            // that cannot play anything has no place on the bar.
+            return YtmService.installed
         case "claude":
             // Reading this constructs the lazy singleton, which runs its
             // first query; it turns true a moment later.

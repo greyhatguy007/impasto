@@ -28,6 +28,7 @@ Item {
         clock: clockModule,
         calendar: calendarModule,
         media: mediaModule,
+        ytm: ytmModule,
         timer: timerModule,
         claude: claudeModule,
         codex: codexModule,
@@ -65,6 +66,7 @@ Item {
     Component { id: clockModule;   ClockModule {} }
     Component { id: calendarModule; CalendarModule {} }
     Component { id: mediaModule;   MediaModule { compact: root.compact } }
+    Component { id: ytmModule;     YtmModule { compact: root.compact } }
     Component { id: timerModule;   TimerModule { compact: root.compact } }
     Component { id: claudeModule;  ClaudeModule { compact: root.compact } }
     Component { id: codexModule;   CodexModule { compact: root.compact } }
