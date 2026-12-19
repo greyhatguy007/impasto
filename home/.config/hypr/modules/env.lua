@@ -20,6 +20,10 @@ hl.env("XCURSOR_THEME",    "Bibata-Modern-Classic")
 -- · Quickshell draws from its own Theme.qml and is unaffected.
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 
+-- · local: QtWebEngine apps (qutebrowser) draw a black page on some hybrid
+-- · GPUs when GBM is off. Force it on.
+hl.env("QTWEBENGINE_FORCE_USE_GBM", "1")
+
 -- · user folders from user-dirs.dirs, since their names are localised. Parsed
 -- · directly because `xdg-user-dir` returns $HOME for an unset key.
 local home   = os.getenv("HOME")

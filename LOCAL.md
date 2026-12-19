@@ -65,3 +65,9 @@ git commit
   `desktop/faces/analogue/Analogue.qml`, `desktop/faces/sticker/Sticker.qml`.
 
 The widget keeps the upstream id `github`, so existing layouts work.
+
+### qutebrowser black page
+
+- `home/.config/hypr/modules/env.lua` — sets `QTWEBENGINE_FORCE_USE_GBM=1`.
+  On this hybrid GPU machine, QtWebEngine falls back to Vulkan and draws
+  a black page. With GBM forced on, pages render.
