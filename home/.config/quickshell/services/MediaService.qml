@@ -45,6 +45,20 @@ Singleton {
         readonly property bool canSeek: YtmService.online && YtmService.length > 0
         readonly property real length: YtmService.online ? YtmService.length : 0
         readonly property real position: YtmService.online ? YtmService.position : 0
+
+        // The method names an MPRIS player answers: the controls in the
+        // service call these whatever the player is.
+        function togglePlaying(): void {
+            YtmService.toggle()
+        }
+
+        function next(): void {
+            YtmService.next()
+        }
+
+        function previous(): void {
+            YtmService.previous()
+        }
     }
 
     readonly property var players: {
