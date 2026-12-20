@@ -74,7 +74,10 @@ so old bar layouts keep working.
   watch socket: transport, seek, search and quality. The probe also looks in
   `~/.local/bin` when `ytm` is not on the session PATH.
 - `bar/modules/YtmModule.qml` — ring chip with play/pause, and the island
-  detail: seek, transport, quality picker, song/playlist search and results.
+  detail: seek, transport, star toggle, quality picker, song/playlist search
+  and results.
+- `services/YtmService.qml` — keeps favourite tracks in
+  `stateDirectory/ytm-favourites.json`. Only the music widget shows the star.
 - `services/SettingsService.qml` — `ytmQuality` and `ytmMode` keys.
 - Wiring: `qmldir`, `bar/modules/Module.qml`, `services/ModuleService.qml`
   (catalogue row `ytm`, glyph, figure, ring, runner, availability).

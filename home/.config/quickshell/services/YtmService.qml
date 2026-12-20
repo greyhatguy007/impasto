@@ -290,6 +290,56 @@ Singleton {
             poller.restart()
     }
 
+    // ── FAVOURITES ──────────────────────────────────────────────────────────
+    //
+    // Starred tracks, in the state directory. ytm does not print a video id in
+    // its watch output, so a track is its title and artist. The list survives
+    // reloads; only the music widget shows the star.
+
+    property var favourites: []
+
+    readonly property FileView favouritesFile: FileView {
+        path: `${SettingsService.stateDirectory}/ytm-favourites.json`
+        watchChanges: true
+
+        onFileChanged: reload()
+        onAdapterUpdated: writeAdapter()
+        onLoaded: root.favourites = kept.favourites ?? []
+        onLoadFailed: error => {
+            if (error === FileViewError.FileNotFound)
+                writeAdapter()
+        }
+
+        JsonAdapter {
+            id: kept
+
+            property var favourites: []
+        }
+    }
+
+    readonly property string trackKey: root.title !== ""
+        ? `${root.artist.trim().toLowerCase()}\n${root.title.trim().toLowerCase()}` : ""
+
+    readonly property bool favourite: {
+        if (!root.online || root.trackKey === "")
+            return false
+        return root.favourites.some(entry =>
+            `${(entry.artist ?? "").trim().toLowerCase()}\n${(entry.title ?? "").trim().toLowerCase()}`
+                === root.trackKey)
+    }
+
+    function toggleFavourite(): void {
+        if (!root.online || root.trackKey === "")
+            return
+        const next = root.favourite
+            ? root.favourites.filter(entry =>
+                `${(entry.artist ?? "").trim().toLowerCase()}\n${(entry.title ?? "").trim().toLowerCase()}`
+                    !== root.trackKey)
+            : root.favourites.concat([{ title: root.title, artist: root.artist }])
+        root.favourites = next
+        kept.favourites = next
+    }
+
     // ── SEARCH ──────────────────────────────────────────────────────────────
 
     Process {

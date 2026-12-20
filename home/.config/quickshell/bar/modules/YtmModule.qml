@@ -245,6 +245,18 @@ Item {
                         opacity: enabled ? 1 : 0.3
                         onClicked: YtmService.stop()
                     }
+
+                    IconButton {
+                        icon: YtmService.favourite ? "󰓎" : "󰓒"
+                        iconSize: 17
+                        implicitWidth: 34
+                        implicitHeight: 34
+                        radius: 17
+                        active: YtmService.favourite
+                        enabled: YtmService.online && YtmService.title !== ""
+                        opacity: enabled ? 1 : 0.3
+                        onClicked: YtmService.toggleFavourite()
+                    }
                 }
             }
 
