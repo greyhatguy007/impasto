@@ -109,6 +109,12 @@ The player is wired into the rest of the shell as a normal media player:
   alive and the field keeps the keyboard focus while you type.
   `ShortcutService` still waits 900 ms more before it tells Hyprland.
 
+### Glance clock in the bar's normal font
+
+- `bar/island/IslandSummary.qml` — the time, weekday and date on the hover
+  glance use the shell's normal weight and letter case (DemiBold time and
+  weekday, muted date) instead of the heavy black capitals.
+
 ### qutebrowser black page
 
 - `home/.config/hypr/modules/env.lua` — sets `QTWEBENGINE_FORCE_USE_GBM=1`.

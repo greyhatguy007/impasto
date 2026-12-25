@@ -586,7 +586,7 @@ Item {
             text: Tr.date(clock.date, SettingsService.clockFormat)
             font.family: Theme.fontFamily
             font.pixelSize: 62
-            font.weight: Font.Black
+            font.weight: Font.DemiBold
             color: Theme.text
         }
 
@@ -594,10 +594,10 @@ Item {
             id: weekday
             visible: face.dated
             anchors.right: parent.right
-            text: root.locale.toString(clock.date, "dddd").toUpperCase()
+            text: root.locale.toString(clock.date, "dddd")
             font.family: Theme.fontFamily
             font.pixelSize: 20
-            font.weight: Font.Black
+            font.weight: Font.DemiBold
             color: Theme.text
         }
 
@@ -605,10 +605,9 @@ Item {
             id: date
             visible: face.dated
             anchors.right: parent.right
-            text: root.locale.toString(clock.date, "d MMMM").toUpperCase()
+            text: root.locale.toString(clock.date, "d MMMM")
             font.family: Theme.fontFamily
             font.pixelSize: 15
-            font.weight: Font.Black
             color: Theme.textMuted
         }
     }
