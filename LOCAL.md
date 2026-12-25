@@ -99,6 +99,14 @@ The player is wired into the rest of the shell as a normal media player:
   `impasto media ...` first (the shell's media service, so `ytm` answers),
   then `playerctl` as fallback.
 
+### Scratchpad settings wait for a pause
+
+- `settings/ScratchpadsSection.qml` — edits to a scratchpad go into a
+  draft and are saved 800 ms after the last key press. Leaving the page or
+  closing the window saves what was typed. Add and Remove save at once.
+  This stops every letter from renaming the workspace or rebinding the key.
+  `ShortcutService` still waits 900 ms more before it tells Hyprland.
+
 ### qutebrowser black page
 
 - `home/.config/hypr/modules/env.lua` — sets `QTWEBENGINE_FORCE_USE_GBM=1`.

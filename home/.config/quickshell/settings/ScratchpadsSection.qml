@@ -27,24 +27,75 @@ SettingsSection {
 
     readonly property var pads: Array.from(SettingsService.overviewScratchpads ?? [])
 
+    // While you type, edits stay in a draft and reach the settings after a
+    // short pause. Otherwise every letter renames the workspace and rewrites
+    // the key in Hyprland.
+    property var draft: []
+    property bool dirty: false
+
+    function copyPads(list: var): var {
+        return Array.from(list ?? []).map(pad => Object.assign({}, pad))
+    }
+
+    function syncDraft(): void {
+        if (!root.dirty)
+            root.draft = root.copyPads(root.pads)
+    }
+
     function edit(index: int, field: string, value: string): void {
-        const next = root.pads.map(pad => Object.assign({}, pad))
+        const next = root.copyPads(root.draft)
+        if (!next[index])
+            return
         next[index][field] = value
-        SettingsService.set("overviewScratchpads", next)
+        root.draft = next
+        root.dirty = true
+        root.commit.restart()
+    }
+
+    function flush(): void {
+        root.commit.stop()
+        if (!root.dirty)
+            return
+        root.dirty = false
+        SettingsService.set("overviewScratchpads", root.copyPads(root.draft))
+    }
+
+    readonly property Timer commit: Timer {
+        interval: 800
+        onTriggered: root.flush()
     }
 
     function remove(index: int): void {
-        SettingsService.set("overviewScratchpads", root.pads.filter((pad, at) => at !== index))
+        const next = root.copyPads(root.draft)
+        next.splice(index, 1)
+        root.draft = next
+        root.dirty = true
+        root.flush()
     }
 
     function add(): void {
-        let number = root.pads.length + 1
-        while (root.pads.some(pad => pad.name === `pad${number}`))
+        const next = root.copyPads(root.draft)
+        let number = next.length + 1
+        while (next.some(pad => pad.name === `pad${number}`))
             number++
-        const next = root.pads.map(pad => Object.assign({}, pad))
         next.push({ name: `pad${number}`, label: `Scratchpad ${number}`, glyph: "󰐕",
                     keys: "", command: "" })
-        SettingsService.set("overviewScratchpads", next)
+        root.draft = next
+        root.dirty = true
+        root.flush()
+    }
+
+    Component.onCompleted: root.syncDraft()
+    // Leaving the page or closing the window drops the section: write what
+    // was typed but not yet committed.
+    Component.onDestruction: root.flush()
+
+    Connections {
+        target: SettingsService
+
+        function onOverviewScratchpadsChanged(): void {
+            root.syncDraft()
+        }
     }
 
     // The name is what Hyprland calls the workspace (`special:NAME`), so only
@@ -61,7 +112,7 @@ SettingsSection {
 
     Repeater {
         model: ScriptModel {
-            values: root.pads
+            values: root.draft
         }
 
         SettingGroup {
@@ -99,7 +150,7 @@ SettingsSection {
             SettingField {
                 label: Tr.t("Workspace name")
                 reading: Tr.t("Letters, digits, - and _; the workspace is special:name")
-                alarm: root.pads.some((pad, at) => at !== card.index && pad.name === card.modelData.name)
+                alarm: root.draft.some((pad, at) => at !== card.index && pad.name === card.modelData.name)
                 value: card.modelData.name ?? ""
                 onEdited: value => {
                     const cleaned = root.clean(value)
