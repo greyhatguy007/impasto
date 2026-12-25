@@ -42,6 +42,10 @@ SettingsSection {
             root.draft = root.copyPads(root.pads)
     }
 
+    function padAt(index: int): var {
+        return root.draft[index] ?? ({ name: "", label: "", glyph: "", keys: "", command: "" })
+    }
+
     function edit(index: int, field: string, value: string): void {
         const next = root.copyPads(root.draft)
         if (!next[index])
@@ -110,31 +114,31 @@ SettingsSection {
         hint: Tr.t("The key opens the scratchpad, or hides it when it is open; when it holds no window, the command starts first. A command is an app, or the path of a script, and runs through the shell, so arguments work. Write the key as Super+Ctrl+M or Super+grave. A key you set here replaces any other bind on it. Leave the command empty for a plain scratchpad you send windows to.")
     }
 
+    // The count is the model, not the list of pads: the delegates stay when a
+    // pad changes, so the field keeps the keyboard focus while you type.
     Repeater {
-        model: ScriptModel {
-            values: root.draft
-        }
+        model: root.draft.length
 
         SettingGroup {
             id: card
 
-            required property var modelData
+            readonly property var pad: root.padAt(card.index)
             required property int index
 
-            title: card.modelData.label || card.modelData.name
-            note: `special:${card.modelData.name}`
+            title: card.pad.label || card.pad.name
+            note: `special:${card.pad.name}`
 
             SettingField {
                 label: Tr.t("Icon")
                 reading: Tr.t("An application's icon name (firefox), the path of an image, or a glyph")
-                value: card.modelData.glyph ?? ""
+                value: card.pad.glyph ?? ""
                 onEdited: value => root.edit(card.index, "glyph", value)
 
                 PadIcon {
                     anchors.right: parent.right
                     anchors.rightMargin: 330
                     anchors.verticalCenter: parent.verticalCenter
-                    value: card.modelData.glyph ?? ""
+                    value: card.pad.glyph ?? ""
                     size: 22
                     color: Theme.text
                 }
@@ -143,15 +147,15 @@ SettingsSection {
             SettingField {
                 label: Tr.t("Label")
                 reading: Tr.t("What the tile and the key sheet call it")
-                value: card.modelData.label ?? ""
+                value: card.pad.label ?? ""
                 onEdited: value => root.edit(card.index, "label", value)
             }
 
             SettingField {
                 label: Tr.t("Workspace name")
                 reading: Tr.t("Letters, digits, - and _; the workspace is special:name")
-                alarm: root.draft.some((pad, at) => at !== card.index && pad.name === card.modelData.name)
-                value: card.modelData.name ?? ""
+                alarm: root.draft.some((pad, at) => at !== card.index && pad.name === card.pad.name)
+                value: card.pad.name ?? ""
                 onEdited: value => {
                     const cleaned = root.clean(value)
                     if (cleaned !== "")
@@ -162,23 +166,23 @@ SettingsSection {
             SettingField {
                 id: keysField
 
-                readonly property string clashWith: ShortcutService.spell(card.modelData.keys) === ""
-                    ? "" : ShortcutService.clash(ShortcutService.spell(card.modelData.keys),
-                                                  `Workspaces · Scratchpad ${card.modelData.label || card.modelData.name}`)
+                readonly property string clashWith: ShortcutService.spell(card.pad.keys) === ""
+                    ? "" : ShortcutService.clash(ShortcutService.spell(card.pad.keys),
+                                                  `Workspaces · Scratchpad ${card.pad.label || card.pad.name}`)
 
                 label: Tr.t("Key")
                 reading: keysField.clashWith !== ""
                     ? Tr.t("Replaces %1").arg(keysField.clashWith)
                     : Tr.t("For example Super+Ctrl+M; empty for none")
                 alarm: false
-                value: card.modelData.keys ?? ""
+                value: card.pad.keys ?? ""
                 onEdited: value => root.edit(card.index, "keys", value)
             }
 
             SettingField {
                 label: Tr.t("Command")
                 reading: Tr.t("An app or the path of a script; empty for none")
-                value: card.modelData.command ?? ""
+                value: card.pad.command ?? ""
                 onEdited: value => root.edit(card.index, "command", value)
             }
 
@@ -190,8 +194,8 @@ SettingsSection {
                     icon: "󰖲"
                     implicitWidth: 100
                     implicitHeight: 30
-                    onClicked: HyprlandService.toggleScratchpad(card.modelData.name,
-                                                                card.modelData.command ?? "")
+                    onClicked: HyprlandService.toggleScratchpad(card.pad.name,
+                                                                card.pad.command ?? "")
                 }
             }
 
